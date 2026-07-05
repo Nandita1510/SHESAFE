@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SheSafe — Women's Safety Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose: #FF2D6B;
+  --rose-light: #FF6B96;
+  --rose-dim: rgba(255,45,107,0.12);
+  --rose-glow: rgba(255,45,107,0.35);
+  --amber: #FFAA2C;
+  --amber-dim: rgba(255,170,44,0.15);
+  --green: #00D68F;
+  --green-dim: rgba(0,214,143,0.12);
+  --blue: #3D8EFF;
+  --blue-dim: rgba(61,142,255,0.12);
+  --purple: #9B59FF;
+  --bg: #0A0812;
+  --bg2: #110E1A;
+  --bg3: #1A1628;
+  --border: rgba(255,255,255,0.07);
+  --text: #F0EBF8;
+  --text-muted: rgba(240,235,248,0.45);
+  --text-dim: rgba(240,235,248,0.25);
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 15px;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.6;
+}
+
+/* ── LAYOUT ── */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  background: var(--bg);
+  box-shadow: 0 0 80px rgba(0,0,0,0.8);
+}
+
+/* ── DISCREET MODE ── */
+#discreet-screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #f5f5f0;
+  z-index: 10000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 60px 24px 24px;
+  font-family: -apple-system, sans-serif;
+  color: #1a1a1a;
+  max-width: 430px;
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#discreet-screen.active { display: flex; }
+.calc-display {
+  width: 100%;
+  background: #e8e8e3;
+  border-radius: 12px;
+  padding: 20px 24px;
+  text-align: right;
+  margin-bottom: 20px;
+}
+.calc-display .calc-result { font-size: 48px; font-weight: 200; color: #1a1a1a; }
+.calc-display .calc-expr { font-size: 18px; color: #888; }
+.calc-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; width: 100%; }
+.calc-btn {
+  background: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 20px 0;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  color: #1a1a1a;
+  transition: background 0.1s;
+}
+.calc-btn:active { background: #e0e0e0; }
+.calc-btn.op { background: #ff9f0a; color: #fff; }
+.calc-btn.op:active { background: #e8900a; }
+.calc-btn.eq { background: #ff9f0a; color: #fff; }
+.calc-btn.zero { grid-column: span 2; text-align: left; padding-left: 28px; }
+.discreet-hint {
+  margin-top: 24px;
+  font-size: 12px;
+  color: #bbb;
+  text-align: center;
+}
+
+/* ── STATUS BAR ── */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ── HEADER ── */
+.app-header {
+  padding: 0 20px 16px;
+  flex-shrink: 0;
+}
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--rose), var(--purple));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 16px var(--rose-glow);
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  background: linear-gradient(90deg, #fff, var(--rose-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.tagline { font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.05em; }
+.header-actions { display: flex; gap: 10px; margin-left: auto; }
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+}
+.icon-btn:hover { background: var(--bg2); }
+
+/* ── CONTACTS STRIP ── */
+.contacts-strip {
+  padding: 0 20px 16px;
+  flex-shrink: 0;
+}
+.contacts-label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+.contacts-row { display: flex; gap: 10px; align-items: center; }
+.contact-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 14px 6px 6px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  font-size: 13px;
+}
+.contact-chip:hover { border-color: var(--rose); }
+.contact-avatar {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0;
+}
+.add-contact-btn {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--rose-dim);
+  border: 1.5px dashed var(--rose);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--rose);
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.add-contact-btn:hover { background: rgba(255,45,107,0.2); }
+
+/* ── NAV TABS ── */
+.nav-tabs {
+  display: flex;
+  padding: 0 20px;
+  gap: 4px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+  border-bottom: none;
+  font-size: 11px;
+  color: var(--text-muted);
+  position: relative;
+  bottom: -1px;
+}
+.nav-tab .tab-icon { font-size: 18px; }
+.nav-tab.active {
+  color: var(--text);
+  background: var(--bg2);
+  border-color: var(--border);
+  border-bottom-color: var(--bg2);
+}
+.nav-tab.active.sos-tab { color: var(--rose); }
+.nav-tab.active.trip-tab { color: var(--amber); }
+.nav-tab.active.ride-tab { color: var(--blue); }
+.nav-tab.active.buddy-tab { color: var(--purple); }
+.nav-tab.active.alert-tab { color: #FF6B35; }
+.nav-tab.active.route-tab { color: var(--green); }
+
+/* ── CONTENT AREA ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--bg2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.panel { display: none; padding: 24px 20px; }
+.panel.active { display: block; }
+
+/* ── SECTION HEADING ── */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.section-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.card-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.card-sub { font-size: 12px; color: var(--text-muted); }
+
+/* ── INPUT ── */
+.input-group { margin-bottom: 14px; }
+.input-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; display: block; letter-spacing: 0.04em; }
+.inp {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.inp:focus { border-color: var(--rose); }
+.inp::placeholder { color: var(--text-dim); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  width: 100%;
+}
+.btn-rose { background: var(--rose); color: #fff; box-shadow: 0 4px 20px var(--rose-glow); }
+.btn-rose:hover { background: #ff1a58; }
+.btn-amber { background: var(--amber); color: #000; }
+.btn-green { background: var(--green); color: #000; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.btn-outline:hover { border-color: var(--text-muted); color: var(--text); }
+.btn-sm { padding: 9px 16px; font-size: 13px; width: auto; }
+
+/* ──────────────────────────
+   FEATURE 1 — SOS
+────────────────────────── */
+#sos-panel .sos-ring {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 28px;
+}
+.sos-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255,45,107,0.2);
+  animation: ring-pulse 2.5s ease-out infinite;
+}
+.sos-ring-mid {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,45,107,0.35);
+  animation: ring-pulse 2.5s ease-out infinite 0.4s;
+}
+@keyframes ring-pulse {
+  0% { transform: scale(0.9); opacity: 0.8; }
+  70% { transform: scale(1); opacity: 0; }
+  100% { transform: scale(0.9); opacity: 0; }
+}
+.sos-btn-main {
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF2D6B, #FF6B35);
+  border: none;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 8px 40px rgba(255,45,107,0.6), 0 0 0 0 rgba(255,45,107,0.4);
+  transition: all 0.15s;
+  font-family: 'Syne', sans-serif;
+  color: #fff;
+}
+.sos-btn-main:active { transform: scale(0.95); box-shadow: 0 4px 20px rgba(255,45,107,0.4); }
+.sos-btn-main .sos-label { font-size: 28px; font-weight: 800; letter-spacing: 0.1em; }
+.sos-btn-main .sos-sub { font-size: 11px; opacity: 0.8; }
+
+.sos-countdown {
+  display: none;
+  background: var(--rose-dim);
+  border: 1px solid var(--rose);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.sos-countdown.active { display: block; }
+.countdown-num { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 800; color: var(--rose); line-height: 1; }
+.countdown-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.sos-active-state {
+  display: none;
+  background: rgba(255,45,107,0.08);
+  border: 1px solid var(--rose);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.sos-active-state.active { display: block; }
+.sos-status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.sos-live-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 12px var(--rose);
+  animation: pulse-dot 1s infinite;
+  flex-shrink: 0;
+}
+.sos-info { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.sos-log {
+  max-height: 160px;
+  overflow-y: auto;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.log-entry {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  border-left: 2px solid var(--rose);
+}
+.log-entry .log-time { color: var(--text-dim); font-size: 10px; }
+.discreet-toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.toggle-info { display: flex; flex-direction: column; gap: 2px; }
+.toggle-name { font-size: 13px; font-weight: 500; }
+.toggle-desc { font-size: 11px; color: var(--text-muted); }
+.toggle-switch {
+  width: 44px; height: 24px;
+  background: var(--bg);
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--rose); border-color: var(--rose); }
+.toggle-knob {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.toggle-switch.on .toggle-knob { left: 23px; }
+
+/* ──────────────────────────
+   FEATURE 2 — TRIP SHARING
+────────────────────────── */
+.trip-status-card {
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+  background: var(--amber-dim);
+  border: 1px solid rgba(255,170,44,0.3);
+  display: none;
+}
+.trip-status-card.active { display: block; }
+.trip-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.trip-live-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  background: var(--amber);
+  color: #000;
+  padding: 3px 10px;
+  border-radius: 100px;
+}
+.trip-route { font-size: 13px; margin-bottom: 8px; }
+.trip-route span { color: var(--amber); font-weight: 500; }
+.trip-link-box {
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 10px;
+}
+.trip-link-url { font-family: monospace; font-size: 10px; color: var(--amber); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.progress-bar-wrap { background: rgba(0,0,0,0.3); border-radius: 100px; height: 6px; margin-top: 10px; }
+.progress-bar-fill { height: 100%; border-radius: 100px; background: var(--amber); transition: width 1s; }
+.history-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.history-icon { font-size: 20px; flex-shrink: 0; }
+.history-info { flex: 1; }
+.history-route { font-size: 13px; font-weight: 500; }
+.history-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.history-status {
+  font-size: 11px; padding: 3px 10px; border-radius: 100px;
+  font-weight: 600;
+}
+.status-safe { background: var(--green-dim); color: var(--green); }
+.status-alert { background: var(--rose-dim); color: var(--rose); }
+
+/* ──────────────────────────
+   FEATURE 3 — RIDE VERIFY
+────────────────────────── */
+.ride-log-list { display: flex; flex-direction: column; gap: 10px; }
+.ride-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.ride-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--blue-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.ride-info { flex: 1; }
+.ride-reg { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; }
+.ride-type { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.ride-time { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+.ride-shared { font-size: 11px; color: var(--green); margin-top: 4px; }
+
+/* ──────────────────────────
+   FEATURE 4 — BUDDY SYSTEM
+────────────────────────── */
+.buddy-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.buddy-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.buddy-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.buddy-name { font-weight: 600; font-size: 15px; }
+.buddy-route { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.buddy-time-badge {
+  margin-left: auto;
+  font-size: 11px;
+  background: rgba(155,89,255,0.15);
+  color: var(--purple);
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+.buddy-actions { display: flex; gap: 8px; }
+.chat-box {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-top: 10px;
+  overflow: hidden;
+  display: none;
+}
+.chat-box.open { display: block; }
+.chat-messages { max-height: 140px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.chat-msg {
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  max-width: 80%;
+}
+.chat-msg.me { background: var(--purple); color: #fff; align-self: flex-end; border-radius: 12px 12px 2px 12px; }
+.chat-msg.them { background: var(--bg3); color: var(--text); align-self: flex-start; border-radius: 12px 12px 12px 2px; }
+.chat-msg-time { font-size: 10px; opacity: 0.6; margin-top: 2px; }
+.chat-input-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.chat-inp {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+.chat-send-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--purple);
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ──────────────────────────
+   FEATURE 5 — ALERT MAP
+────────────────────────── */
+.map-container {
+  width: 100%;
+  height: 260px;
+  background: #13111d;
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+.map-svg { width: 100%; height: 100%; }
+.map-legend {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text-muted);
+}
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+.alert-form { display: none; }
+.alert-form.open { display: block; }
+.report-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.report-type-btn {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  transition: all 0.2s;
+}
+.report-type-btn:hover, .report-type-btn.selected {
+  border-color: #FF6B35;
+  color: #FF6B35;
+  background: rgba(255,107,53,0.08);
+}
+.report-type-btn .rtype-icon { font-size: 22px; }
+.alert-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.alert-pin {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.alert-pin.red { background: #FF3B30; box-shadow: 0 0 8px #FF3B30; }
+.alert-pin.orange { background: #FF6B35; box-shadow: 0 0 8px #FF6B35; }
+.alert-pin.yellow { background: #FFCC00; box-shadow: 0 0 8px #FFCC00; }
+.alert-pin.blue { background: #3D8EFF; box-shadow: 0 0 8px #3D8EFF; }
+.alert-info { flex: 1; }
+.alert-type { font-size: 13px; font-weight: 600; }
+.alert-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.alert-meta { display: flex; gap: 10px; margin-top: 4px; font-size: 11px; color: var(--text-dim); }
+.alert-upvote-btn {
+  background: none; border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.alert-upvote-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+/* ──────────────────────────
+   FEATURE 6 — SAFE ROUTE
+────────────────────────── */
+.route-map-container {
+  width: 100%;
+  height: 220px;
+  background: #13111d;
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+}
+.safety-score-wrap {
+  display: flex; gap: 12px; margin-bottom: 16px;
+}
+.score-card {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+}
+.score-card.fast { background: var(--blue-dim); border: 1px solid rgba(61,142,255,0.3); }
+.score-card.safe { background: var(--green-dim); border: 1px solid rgba(0,214,143,0.3); }
+.score-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.score-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px; font-weight: 800;
+}
+.score-card.fast .score-num { color: var(--blue); }
+.score-card.safe .score-num { color: var(--green); }
+.score-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.route-option {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.route-option:hover { border-color: var(--text-muted); }
+.route-option.selected.fast { border-color: var(--blue); }
+.route-option.selected.safe { border-color: var(--green); }
+.route-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.route-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  padding: 3px 10px; border-radius: 100px;
+}
+.route-tag.fast { background: var(--blue-dim); color: var(--blue); }
+.route-tag.safe { background: var(--green-dim); color: var(--green); }
+.route-name { font-size: 14px; font-weight: 600; }
+.route-details { display: flex; gap: 16px; font-size: 12px; color: var(--text-muted); }
+.route-avoid { font-size: 12px; color: var(--rose); margin-top: 6px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 1000;
+  align-items: flex-end;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  max-width: 430px;
+  margin: 0 auto;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  padding: 24px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slide-up 0.3s ease;
+}
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 100px;
+  margin: 0 auto 20px;
+}
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 6px;
+}
+.modal-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 12px 24px;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 2000;
+  transition: transform 0.3s ease;
+  max-width: 350px;
+  text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--green); color: var(--green); }
+.toast.error { border-color: var(--rose); color: var(--rose); }
+.toast.info { border-color: var(--blue); color: var(--blue); }
+
+/* ── CHIP TAGS ── */
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; padding: 4px 10px; border-radius: 100px;
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+/* ── SMALL MAP SVG ROADS ── */
+.road { stroke: #1e1b2e; stroke-width: 3; fill: none; }
+.road-main { stroke: #252235; stroke-width: 6; }
+.pin-pulse {
+  animation: pin-animate 2s infinite;
+  transform-origin: center;
+}
+@keyframes pin-animate {
+  0%,100% { opacity: 0.3; r: 8; }
+  50% { opacity: 0; r: 14; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- DISCREET MODE: Calculator Disguise -->
+<div id="discreet-screen">
+  <div class="calc-display">
+    <div class="calc-expr" id="calc-expr">0</div>
+    <div class="calc-result" id="calc-result">0</div>
+  </div>
+  <div class="calc-grid">
+    <button class="calc-btn" onclick="calcInput('AC')">AC</button>
+    <button class="calc-btn" onclick="calcInput('+/-')">+/-</button>
+    <button class="calc-btn" onclick="calcInput('%')">%</button>
+    <button class="calc-btn op" onclick="calcInput('/')">÷</button>
+    <button class="calc-btn" onclick="calcInput('7')">7</button>
+    <button class="calc-btn" onclick="calcInput('8')">8</button>
+    <button class="calc-btn" onclick="calcInput('9')">9</button>
+    <button class="calc-btn op" onclick="calcInput('*')">×</button>
+    <button class="calc-btn" onclick="calcInput('4')">4</button>
+    <button class="calc-btn" onclick="calcInput('5')">5</button>
+    <button class="calc-btn" onclick="calcInput('6')">6</button>
+    <button class="calc-btn op" onclick="calcInput('-')">−</button>
+    <button class="calc-btn" onclick="calcInput('1')">1</button>
+    <button class="calc-btn" onclick="calcInput('2')">2</button>
+    <button class="calc-btn" onclick="calcInput('3')">3</button>
+    <button class="calc-btn op" onclick="calcInput('+')">+</button>
+    <button class="calc-btn zero" onclick="calcInput('0')">0</button>
+    <button class="calc-btn" onclick="calcInput('.')">.</button>
+    <button class="calc-btn eq" onclick="calcInput('=')">=</button>
+  </div>
+  <div class="discreet-hint">Triple-tap anywhere to access SheSafe</div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-shell">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>9:41 AM</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <div class="status-dot"></div>
+      <span>Protected</span>
+    </div>
+    <span>📶 🔋</span>
+  </div>
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="logo-row">
+      <div class="logo-mark">🛡️</div>
+      <div>
+        <div class="logo-text">SheSafe</div>
+        <div class="tagline">Women's Safety Companion</div>
+      </div>
+      <div class="header-actions">
+        <div class="icon-btn" title="Discreet Mode" onclick="toggleDiscreet()">🎭</div>
+        <div class="icon-btn" onclick="openContactModal()">👥</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Contacts Strip -->
+  <div class="contacts-strip">
+    <div class="contacts-label">Emergency Contacts</div>
+    <div class="contacts-row" id="contacts-row">
+      <div class="contact-chip">
+        <div class="contact-avatar" style="background:#FF2D6B22;color:#FF2D6B;">M</div>
+        <span>Mom</span>
+      </div>
+      <div class="contact-chip">
+        <div class="contact-avatar" style="background:#3D8EFF22;color:#3D8EFF;">R</div>
+        <span>Riya</span>
+      </div>
+      <div class="add-contact-btn" onclick="openContactModal()">+</div>
+    </div>
+  </div>
+
+  <!-- Nav Tabs -->
+  <div class="nav-tabs">
+    <div class="nav-tab active sos-tab" onclick="switchPanel('sos')">
+      <span class="tab-icon">🆘</span>SOS
+    </div>
+    <div class="nav-tab trip-tab" onclick="switchPanel('trip')">
+      <span class="tab-icon">📍</span>Trip
+    </div>
+    <div class="nav-tab ride-tab" onclick="switchPanel('ride')">
+      <span class="tab-icon">🚗</span>Ride
+    </div>
+    <div class="nav-tab buddy-tab" onclick="switchPanel('buddy')">
+      <span class="tab-icon">👯</span>Buddy
+    </div>
+    <div class="nav-tab alert-tab" onclick="switchPanel('alert')">
+      <span class="tab-icon">⚠️</span>Alerts
+    </div>
+    <div class="nav-tab route-tab" onclick="switchPanel('route')">
+      <span class="tab-icon">🗺️</span>Route
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ── PANEL 1: SOS ── -->
+    <div id="sos-panel" class="panel active">
+      <div class="section-title" style="color:var(--rose);">Emergency SOS</div>
+      <div class="section-sub">Hold the button for 2 seconds to send SOS. 5-second cancel window before alert fires.</div>
+
+      <!-- Countdown display -->
+      <div class="sos-countdown" id="sos-countdown">
+        <div class="countdown-num" id="countdown-num">5</div>
+        <div class="countdown-label">seconds until SOS is sent</div>
+        <button class="btn btn-outline" style="margin-top:14px;border-color:var(--rose);color:var(--rose);" onclick="cancelSOS()">✕ Cancel SOS</button>
+      </div>
+
+      <!-- Active SOS State -->
+      <div class="sos-active-state" id="sos-active">
+        <div class="sos-status-row">
+          <div class="sos-live-dot"></div>
+          <span style="font-weight:600;color:var(--rose);">SOS ACTIVE — Broadcasting Location</span>
+        </div>
+        <div class="sos-info">Live GPS sent to Mom, Riya every 60 seconds</div>
+        <div class="sos-info" id="sos-coords" style="font-size:12px;font-family:monospace;"></div>
+        <button class="btn btn-green" style="margin-top:10px;" onclick="markSafe()">✓ Mark Safe — End SOS</button>
+        <div class="sos-log" id="sos-log"></div>
+      </div>
+
+      <!-- SOS Button -->
+      <div class="sos-ring" id="sos-ring-wrap" style="display:block;">
+        <div class="sos-ring-outer"></div>
+        <div class="sos-ring-mid"></div>
+        <button class="sos-btn-main" id="sos-btn" onmousedown="startSOSHold()" onmouseup="cancelSOSHold()" ontouchstart="startSOSHold()" ontouchend="cancelSOSHold()">
+          <div class="sos-label">SOS</div>
+          <div class="sos-sub">Hold 2s</div>
+        </button>
+      </div>
+
+      <!-- Discreet Mode Toggle -->
+      <div class="discreet-toggle-row" onclick="toggleDiscreetMode()">
+        <div class="toggle-info">
+          <div class="toggle-name">🎭 Discreet Mode</div>
+          <div class="toggle-desc">Disguise app as Calculator. Triple-tap to return.</div>
+        </div>
+        <div class="toggle-switch" id="discreet-toggle">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+
+      <!-- SOS Log Section -->
+      <div class="card">
+        <div class="card-title">📋 SOS Event Log</div>
+        <div class="card-sub" style="margin-bottom:12px;">All triggers recorded automatically</div>
+        <div id="static-log">
+          <div class="log-entry">
+            <div class="log-time">Yesterday 11:43 PM</div>
+            Test SOS triggered — cancelled in 3s
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL 2: TRIP SHARING ── -->
+    <div id="trip-panel" class="panel">
+      <div class="section-title" style="color:var(--amber);">Live Trip Sharing</div>
+      <div class="section-sub">Share your journey with trusted contacts in real time.</div>
+
+      <!-- Active Trip Card -->
+      <div class="trip-status-card" id="active-trip-card">
+        <div class="trip-header">
+          <div class="trip-live-badge">LIVE</div>
+          <span style="font-size:13px;font-weight:600;">Trip in progress</span>
+        </div>
+        <div class="trip-route">📍 <span id="trip-from-label">—</span> → 🏁 <span id="trip-to-label">—</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">ETA: <span id="trip-eta-label">—</span> · Contacts notified if late</div>
+        <div class="trip-link-box">
+          <div class="trip-link-url" id="trip-link">shesafe.app/live/abc123xyz</div>
+          <button class="btn btn-outline btn-sm" onclick="copyTripLink()">Copy</button>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="trip-progress" style="width:35%"></div>
+        </div>
+        <button class="btn btn-green" style="margin-top:14px;" onclick="endTrip()">✓ Arrived Safely</button>
+      </div>
+
+      <!-- Start Trip Form -->
+      <div class="card" id="start-trip-form">
+        <div class="card-title">Start a New Trip</div>
+        <div class="card-sub" style="margin-bottom:14px;">Your contacts get a live tracking link instantly</div>
+        <div class="input-group">
+          <label class="input-label">FROM</label>
+          <input class="inp" id="trip-from" placeholder="Current location or address" value="Anna Nagar, Chennai">
+        </div>
+        <div class="input-group">
+          <label class="input-label">TO</label>
+          <input class="inp" id="trip-to" placeholder="Destination address" value="">
+        </div>
+        <div class="input-group">
+          <label class="input-label">EXPECTED ARRIVAL TIME</label>
+          <input class="inp" type="time" id="trip-eta" value="22:30">
+        </div>
+        <button class="btn btn-amber" onclick="startTrip()">🚀 Start Sharing Trip</button>
+      </div>
+
+      <!-- Trip History -->
+      <div class="card">
+        <div class="card-title">📜 Trip History</div>
+        <div class="card-sub" style="margin-bottom:12px;">Previous journeys</div>
+        <div id="trip-history">
+          <div class="history-item">
+            <div class="history-icon">🚶</div>
+            <div class="history-info">
+              <div class="history-route">Home → College</div>
+              <div class="history-meta">Today · 8:20 AM · 22 mins</div>
+            </div>
+            <span class="history-status status-safe">Safe</span>
+          </div>
+          <div class="history-item">
+            <div class="history-icon">🚶</div>
+            <div class="history-info">
+              <div class="history-route">Office → T. Nagar Metro</div>
+              <div class="history-meta">Yesterday · 7:45 PM · 14 mins</div>
+            </div>
+            <span class="history-status status-safe">Safe</span>
+          </div>
+          <div class="history-item" style="border:none;">
+            <div class="history-icon">🚶</div>
+            <div class="history-info">
+              <div class="history-route">Mall → Home</div>
+              <div class="history-meta">2 days ago · 9:10 PM · 31 mins</div>
+            </div>
+            <span class="history-status status-alert">Alert sent</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL 3: RIDE VERIFY ── -->
+    <div id="ride-panel" class="panel">
+      <div class="section-title" style="color:var(--blue);">Ride Verification</div>
+      <div class="section-sub">Log your ride details — creates a digital record shared instantly with your contacts.</div>
+
+      <div class="card">
+        <div class="card-title">Log New Ride</div>
+        <div class="card-sub" style="margin-bottom:14px;">Details are shared via SMS the moment you tap Log & Share</div>
+        <div class="input-group">
+          <label class="input-label">VEHICLE REG NUMBER</label>
+          <input class="inp" id="ride-reg" placeholder="e.g. TN09 AB 1234" style="text-transform:uppercase;letter-spacing:0.1em;">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+          <div>
+            <label class="input-label">VEHICLE TYPE</label>
+            <select class="inp" id="ride-type" style="cursor:pointer;">
+              <option value="">Select type</option>
+              <option>🚗 Car / Taxi</option>
+              <option>🛺 Auto Rickshaw</option>
+              <option>🏍️ Bike Taxi</option>
+              <option>🚌 Bus</option>
+              <option>🚕 Cab (Ola/Uber)</option>
+            </select>
+          </div>
+          <div>
+            <label class="input-label">DRIVER NAME (OPT)</label>
+            <input class="inp" id="ride-driver" placeholder="Optional">
+          </div>
+        </div>
+        <button class="btn btn-blue" onclick="logRide()">📤 Log & Share Ride</button>
+      </div>
+
+      <!-- Ride Log -->
+      <div class="card">
+        <div class="card-title">🗂️ Ride Log</div>
+        <div class="card-sub" style="margin-bottom:14px;">All rides saved locally</div>
+        <div class="ride-log-list" id="ride-log-list">
+          <div class="ride-item">
+            <div class="ride-icon">🚗</div>
+            <div class="ride-info">
+              <div class="ride-reg">TN09 CK 5521</div>
+              <div class="ride-type">🚕 Cab (Ola/Uber) · Ravi Kumar</div>
+              <div class="ride-time">Yesterday · 8:45 PM</div>
+              <div class="ride-shared">✓ Shared with Mom, Riya</div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="font-size:11px;" onclick="shareRide('TN09 CK 5521')">Share</button>
+          </div>
+          <div class="ride-item">
+            <div class="ride-icon">🛺</div>
+            <div class="ride-info">
+              <div class="ride-reg">TN22 MN 8831</div>
+              <div class="ride-type">🛺 Auto Rickshaw</div>
+              <div class="ride-time">2 days ago · 6:10 PM</div>
+              <div class="ride-shared">✓ Shared with Mom</div>
+            </div>
+            <button class="btn btn-outline btn-sm" style="font-size:11px;" onclick="shareRide('TN22 MN 8831')">Share</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL 4: BUDDY SYSTEM ── -->
+    <div id="buddy-panel" class="panel">
+      <div class="section-title" style="color:var(--purple);">Buddy System</div>
+      <div class="section-sub">Connect with women traveling the same route. Strength in numbers.</div>
+
+      <div class="card">
+        <div class="card-title">Find a Travel Buddy</div>
+        <div class="card-sub" style="margin-bottom:14px;">We'll match you with someone within 30 mins of your departure</div>
+        <div class="input-group">
+          <label class="input-label">FROM</label>
+          <input class="inp" id="buddy-from" placeholder="Origin" value="Adyar, Chennai">
+        </div>
+        <div class="input-group">
+          <label class="input-label">TO</label>
+          <input class="inp" id="buddy-to" placeholder="Destination" value="">
+        </div>
+        <div class="input-group">
+          <label class="input-label">DEPARTURE TIME</label>
+          <input class="inp" type="time" id="buddy-time" value="20:00">
+        </div>
+        <button class="btn" style="background:var(--purple);color:#fff;" onclick="findBuddy()">🔍 Find Buddies</button>
+      </div>
+
+      <!-- Buddy Matches -->
+      <div id="buddy-matches">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;letter-spacing:0.05em;text-transform:uppercase;">Nearby Matches</div>
+
+        <div class="buddy-card" id="buddy-1">
+          <div class="buddy-header">
+            <div class="buddy-avatar" style="background:rgba(155,89,255,0.2);color:var(--purple);">P</div>
+            <div>
+              <div class="buddy-name">Priya S.</div>
+              <div class="buddy-route">Adyar → T. Nagar · ★4.9</div>
+            </div>
+            <div class="buddy-time-badge">8:15 PM</div>
+          </div>
+          <div class="buddy-actions">
+            <button class="btn btn-outline btn-sm" onclick="rejectBuddy('buddy-1')">✕ Pass</button>
+            <button class="btn btn-sm" style="background:var(--purple);color:#fff;flex:1;" onclick="acceptBuddy('buddy-1','Priya S.')">✓ Connect</button>
+          </div>
+          <div class="chat-box" id="chat-buddy-1">
+            <div class="chat-messages" id="msgs-buddy-1">
+              <div class="chat-msg them">
+                Hi! I'm heading to T. Nagar too. Want to meet at Adyar signal? 😊
+                <div class="chat-msg-time">8:02 PM</div>
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <input class="chat-inp" placeholder="Message Priya..." id="chat-inp-buddy-1">
+              <button class="chat-send-btn" onclick="sendChat('buddy-1','Priya S.')">➤</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="buddy-card" id="buddy-2">
+          <div class="buddy-header">
+            <div class="buddy-avatar" style="background:rgba(0,214,143,0.2);color:var(--green);">A</div>
+            <div>
+              <div class="buddy-name">Ananya R.</div>
+              <div class="buddy-route">Adyar → Mylapore · ★4.7</div>
+            </div>
+            <div class="buddy-time-badge">8:30 PM</div>
+          </div>
+          <div class="buddy-actions">
+            <button class="btn btn-outline btn-sm" onclick="rejectBuddy('buddy-2')">✕ Pass</button>
+            <button class="btn btn-sm" style="background:var(--green);color:#000;flex:1;" onclick="acceptBuddy('buddy-2','Ananya R.')">✓ Connect</button>
+          </div>
+          <div class="chat-box" id="chat-buddy-2">
+            <div class="chat-messages" id="msgs-buddy-2"></div>
+            <div class="chat-input-row">
+              <input class="chat-inp" placeholder="Message Ananya..." id="chat-inp-buddy-2">
+              <button class="chat-send-btn" onclick="sendChat('buddy-2','Ananya R.')">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL 5: COMMUNITY ALERTS ── -->
+    <div id="alert-panel" class="panel">
+      <div class="section-title" style="color:#FF6B35;">Community Alert Board</div>
+      <div class="section-sub">Crowdsourced safety map. Reports expire in 48h unless upvoted.</div>
+
+      <!-- Map -->
+      <div class="map-container">
+        <svg class="map-svg" viewBox="0 0 390 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background -->
+          <rect width="390" height="260" fill="#13111d"/>
+          <!-- Grid -->
+          <line x1="0" y1="65" x2="390" y2="65" stroke="#1a1728" stroke-width="1"/>
+          <line x1="0" y1="130" x2="390" y2="130" stroke="#1a1728" stroke-width="1"/>
+          <line x1="0" y1="195" x2="390" y2="195" stroke="#1a1728" stroke-width="1"/>
+          <line x1="97" y1="0" x2="97" y2="260" stroke="#1a1728" stroke-width="1"/>
+          <line x1="195" y1="0" x2="195" y2="260" stroke="#1a1728" stroke-width="1"/>
+          <line x1="293" y1="0" x2="293" y2="260" stroke="#1a1728" stroke-width="1"/>
+          <!-- Roads -->
+          <path d="M0 130 Q100 120 195 130 Q290 140 390 130" class="road-main"/>
+          <path d="M195 0 Q190 65 195 130 Q200 195 195 260" class="road-main"/>
+          <path d="M0 80 Q97 75 160 80 Q220 85 390 80" class="road"/>
+          <path d="M0 180 Q97 175 180 180 Q270 185 390 180" class="road"/>
+          <path d="M100 0 Q98 130 100 260" class="road"/>
+          <path d="M290 0 Q292 130 290 260" class="road"/>
+          <!-- User location -->
+          <circle cx="195" cy="130" r="14" fill="rgba(61,142,255,0.15)"/>
+          <circle cx="195" cy="130" r="8" fill="#3D8EFF"/>
+          <circle cx="195" cy="130" r="4" fill="#fff"/>
+          <!-- Danger pins -->
+          <!-- Red: serious -->
+          <circle class="pin-pulse" cx="120" cy="80" r="14" fill="rgba(255,59,48,0.2)"/>
+          <circle cx="120" cy="80" r="8" fill="#FF3B30"/>
+          <text x="120" y="84" text-anchor="middle" font-size="9" fill="#fff">!</text>
+          <!-- Orange: moderate -->
+          <circle class="pin-pulse" cx="300" cy="155" r="14" fill="rgba(255,107,53,0.2)" style="animation-delay:0.5s"/>
+          <circle cx="300" cy="155" r="8" fill="#FF6B35"/>
+          <text x="300" y="159" text-anchor="middle" font-size="9" fill="#fff">!</text>
+          <!-- Yellow: caution -->
+          <circle class="pin-pulse" cx="240" cy="60" r="12" fill="rgba(255,204,0,0.2)" style="animation-delay:1s"/>
+          <circle cx="240" cy="60" r="7" fill="#FFCC00"/>
+          <!-- Blue: info -->
+          <circle cx="85" cy="180" r="7" fill="#3D8EFF" opacity="0.9"/>
+          <!-- Labels -->
+          <text x="195" y="148" text-anchor="middle" font-size="9" fill="rgba(61,142,255,0.8)">You</text>
+        </svg>
+      </div>
+
+      <!-- Legend -->
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#FF3B30;box-shadow:0 0 6px #FF3B30;"></div>Serious</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#FF6B35;box-shadow:0 0 6px #FF6B35;"></div>Moderate</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#FFCC00;box-shadow:0 0 6px #FFCC00;"></div>Caution</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3D8EFF;box-shadow:0 0 6px #3D8EFF;"></div>Info</div>
+      </div>
+
+      <!-- Report Incident -->
+      <button class="btn btn-outline" style="margin-bottom:16px;border-color:#FF6B35;color:#FF6B35;" onclick="toggleAlertForm()">
+        ＋ Report an Incident
+      </button>
+
+      <div class="alert-form" id="alert-form">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Report Incident</div>
+          <div class="report-type-grid">
+            <div class="report-type-btn" onclick="selectReportType(this,'Harassment')"><div class="rtype-icon">😰</div>Harassment</div>
+            <div class="report-type-btn" onclick="selectReportType(this,'Unsafe Area')"><div class="rtype-icon">⚠️</div>Unsafe Area</div>
+            <div class="report-type-btn" onclick="selectReportType(this,'Suspicious Activity')"><div class="rtype-icon">👁️</div>Suspicious</div>
+            <div class="report-type-btn" onclick="selectReportType(this,'Poor Lighting')"><div class="rtype-icon">💡</div>Poor Lighting</div>
+          </div>
+          <div class="input-group">
+            <label class="input-label">DESCRIPTION</label>
+            <textarea class="inp" id="alert-desc" rows="3" placeholder="Brief description of what happened..." style="resize:none;"></textarea>
+          </div>
+          <input type="hidden" id="alert-type-val" value="">
+          <button class="btn" style="background:#FF6B35;color:#fff;" onclick="submitAlert()">📍 Pin to Map</button>
+        </div>
+      </div>
+
+      <!-- Active Reports -->
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;letter-spacing:0.05em;text-transform:uppercase;">Active Reports Near You</div>
+      <div id="alert-list">
+        <div class="alert-card">
+          <div class="alert-pin red"></div>
+          <div class="alert-info">
+            <div class="alert-type">Harassment</div>
+            <div class="alert-desc">Verbal harassment reported near bus stop</div>
+            <div class="alert-meta">
+              <span>📍 0.3 km away</span>
+              <span>🕐 2h ago</span>
+              <span>👍 12</span>
+            </div>
+          </div>
+          <button class="alert-upvote-btn" onclick="upvote(this)">▲ Confirm</button>
+        </div>
+        <div class="alert-card">
+          <div class="alert-pin orange"></div>
+          <div class="alert-info">
+            <div class="alert-type">Suspicious Activity</div>
+            <div class="alert-desc">Group of men following women near the park</div>
+            <div class="alert-meta">
+              <span>📍 1.1 km away</span>
+              <span>🕐 5h ago</span>
+              <span>👍 7</span>
+            </div>
+          </div>
+          <button class="alert-upvote-btn" onclick="upvote(this)">▲ Confirm</button>
+        </div>
+        <div class="alert-card">
+          <div class="alert-pin yellow"></div>
+          <div class="alert-info">
+            <div class="alert-type">Poor Lighting</div>
+            <div class="alert-desc">Street lights non-functional on main stretch</div>
+            <div class="alert-meta">
+              <span>📍 0.8 km away</span>
+              <span>🕐 1d ago</span>
+              <span>👍 23</span>
+            </div>
+          </div>
+          <button class="alert-upvote-btn" onclick="upvote(this)">▲ Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL 6: SAFE ROUTE ── -->
+    <div id="route-panel" class="panel">
+      <div class="section-title" style="color:var(--green);">Safe Route Suggester</div>
+      <div class="section-sub">Two routes computed — fastest and safest, avoiding danger zones within 200m.</div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="input-group" style="margin-bottom:10px;">
+          <label class="input-label">FROM</label>
+          <input class="inp" id="route-from" placeholder="Starting point" value="Anna Nagar, Chennai">
+        </div>
+        <div class="input-group" style="margin-bottom:10px;">
+          <label class="input-label">TO</label>
+          <input class="inp" id="route-to" placeholder="Destination" value="">
+        </div>
+        <button class="btn btn-green" onclick="findRoutes()">🗺️ Find Safe Routes</button>
+      </div>
+
+      <!-- Route Map -->
+      <div class="route-map-container" id="route-map" style="display:none;">
+        <svg width="100%" height="220" viewBox="0 0 390 220" xmlns="http://www.w3.org/2000/svg">
+          <rect width="390" height="220" fill="#13111d"/>
+          <!-- Grid -->
+          <line x1="0" y1="55" x2="390" y2="55" stroke="#1a1728" stroke-width="1"/>
+          <line x1="0" y1="110" x2="390" y2="110" stroke="#1a1728" stroke-width="1"/>
+          <line x1="0" y1="165" x2="390" y2="165" stroke="#1a1728" stroke-width="1"/>
+          <line x1="97" y1="0" x2="97" y2="220" stroke="#1a1728" stroke-width="1"/>
+          <line x1="195" y1="0" x2="195" y2="220" stroke="#1a1728" stroke-width="1"/>
+          <line x1="293" y1="0" x2="293" y2="220" stroke="#1a1728" stroke-width="1"/>
+          <!-- Roads -->
+          <path d="M0 110 Q100 100 195 110 Q290 120 390 110" stroke="#252235" stroke-width="6" fill="none"/>
+          <path d="M0 70 Q97 65 195 70 Q290 75 390 70" stroke="#1e1b2e" stroke-width="3" fill="none"/>
+          <path d="M0 155 Q97 150 195 155 Q290 160 390 155" stroke="#1e1b2e" stroke-width="3" fill="none"/>
+          <path d="M97 0 Q97 110 97 220" stroke="#1e1b2e" stroke-width="3" fill="none"/>
+          <path d="M293 0 Q293 110 293 220" stroke="#1e1b2e" stroke-width="3" fill="none"/>
+          <!-- Danger zones (orange halos) -->
+          <circle cx="200" cy="110" r="22" fill="rgba(255,59,48,0.12)" stroke="rgba(255,59,48,0.3)" stroke-width="1"/>
+          <circle cx="200" cy="110" r="8" fill="#FF3B30" opacity="0.8"/>
+          <circle cx="145" cy="70" r="18" fill="rgba(255,107,53,0.12)" stroke="rgba(255,107,53,0.25)" stroke-width="1"/>
+          <circle cx="145" cy="70" r="6" fill="#FF6B35" opacity="0.8"/>
+          <!-- Fastest route (blue) — direct, goes through danger zone -->
+          <path d="M30 110 Q97 108 200 110 Q280 112 360 110" stroke="#3D8EFF" stroke-width="3" fill="none" stroke-dasharray="8,4"/>
+          <!-- Safest route (green) — curves around danger zones -->
+          <path d="M30 110 Q60 155 97 165 Q160 175 240 155 Q310 140 360 110" stroke="#00D68F" stroke-width="3" fill="none"/>
+          <!-- Origin -->
+          <circle cx="30" cy="110" r="8" fill="#00D68F"/>
+          <circle cx="30" cy="110" r="4" fill="#fff"/>
+          <!-- Destination -->
+          <circle cx="360" cy="110" r="8" fill="#00D68F"/>
+          <text x="360" y="100" text-anchor="middle" font-size="16">🏁</text>
+          <!-- Legend on map -->
+          <rect x="220" y="12" width="155" height="50" rx="6" fill="rgba(10,8,18,0.8)"/>
+          <line x1="228" y1="26" x2="248" y2="26" stroke="#3D8EFF" stroke-width="2" stroke-dasharray="4,2"/>
+          <text x="254" y="30" font-size="10" fill="rgba(240,235,248,0.6)">Fastest (risky)</text>
+          <line x1="228" y1="46" x2="248" y2="46" stroke="#00D68F" stroke-width="2"/>
+          <text x="254" y="50" font-size="10" fill="rgba(240,235,248,0.6)">Safest (avoids pins)</text>
+        </svg>
+      </div>
+
+      <!-- Safety Scores -->
+      <div class="safety-score-wrap" id="score-wrap" style="display:none;">
+        <div class="score-card fast">
+          <div class="score-label">Fastest Route</div>
+          <div class="score-num">42</div>
+          <div class="score-note">Safety Score</div>
+        </div>
+        <div class="score-card safe">
+          <div class="score-label">Safest Route</div>
+          <div class="score-num" id="safe-score">81</div>
+          <div class="score-note">Safety Score</div>
+        </div>
+      </div>
+
+      <!-- Route Options -->
+      <div id="route-options" style="display:none;">
+        <div class="route-option fast" id="route-fast" onclick="selectRoute('fast')">
+          <div class="route-header">
+            <span class="route-tag fast">FASTEST</span>
+            <div class="route-name" id="route-fast-name">Via Main Road</div>
+          </div>
+          <div class="route-details">
+            <span>⏱ 14 mins</span>
+            <span>📏 3.2 km</span>
+            <span>🚦 2 signals</span>
+          </div>
+          <div class="route-avoid">⚠ Passes 2 active alert zones</div>
+        </div>
+        <div class="route-option safe selected" id="route-safe" onclick="selectRoute('safe')">
+          <div class="route-header">
+            <span class="route-tag safe">SAFEST</span>
+            <div class="route-name" id="route-safe-name">Via South Loop</div>
+          </div>
+          <div class="route-details">
+            <span>⏱ 21 mins</span>
+            <span>📏 4.8 km</span>
+            <span>💡 Well-lit</span>
+          </div>
+          <div style="font-size:12px;color:var(--green);margin-top:6px;">✓ Avoids all reported danger zones</div>
+        </div>
+        <button class="btn btn-green" onclick="startTripFromRoute()">🚀 Start Trip with Safe Route</button>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end app-shell -->
+
+<!-- CONTACTS MODAL -->
+<div class="modal-overlay" id="contact-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Emergency Contacts</div>
+    <div class="modal-sub">These people will receive your SOS alerts and trip updates.</div>
+    <div id="contact-list-modal">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+        <div class="contact-avatar" style="width:40px;height:40px;font-size:14px;background:var(--rose-dim);color:var(--rose);">M</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:500;">Mom</div><div style="font-size:12px;color:var(--text-muted);">+91 98765 43210</div></div>
+        <span style="font-size:18px;">✓</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+        <div class="contact-avatar" style="width:40px;height:40px;font-size:14px;background:var(--blue-dim);color:var(--blue);">R</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:500;">Riya</div><div style="font-size:12px;color:var(--text-muted);">+91 98123 00456</div></div>
+        <span style="font-size:18px;">✓</span>
+      </div>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="input-group"><label class="input-label">NAME</label><input class="inp" id="new-contact-name" placeholder="Contact name"></div>
+      <div class="input-group"><label class="input-label">PHONE</label><input class="inp" id="new-contact-phone" placeholder="+91 XXXXX XXXXX" type="tel"></div>
+      <button class="btn btn-rose" onclick="addContact()">+ Add Contact</button>
+    </div>
+    <button class="btn btn-outline" style="margin-top:10px;" onclick="closeContactModal()">Done</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+const state = {
+  contacts: [{name:'Mom',phone:'+91 98765 43210',color:'#FF2D6B'},{name:'Riya',phone:'+91 98123 00456',color:'#3D8EFF'}],
+  sosActive: false,
+  sosCountdown: null,
+  sosHoldTimer: null,
+  tripActive: false,
+  discreetMode: false,
+  rideLog: [],
+  alertLog: [],
+  selectedReportType: '',
+  chatOpen: {},
+  tripProgressTimer: null,
+};
+
+// ── NAVIGATION ──
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(name + '-panel').classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name) || 
+        (name==='sos'&&t.textContent.includes('SOS')) ||
+        (name==='trip'&&t.textContent.includes('Trip')) ||
+        (name==='ride'&&t.textContent.includes('Ride')) ||
+        (name==='buddy'&&t.textContent.includes('Buddy')) ||
+        (name==='alert'&&t.textContent.includes('Alert')) ||
+        (name==='route'&&t.textContent.includes('Route'))) {
+      t.classList.add('active');
+    }
+  });
+}
+
+// ── TOAST ──
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── SOS SYSTEM ──
+let holdTimer = null;
+function startSOSHold() {
+  holdTimer = setTimeout(() => { triggerSOSCountdown(); }, 1500);
+}
+function cancelSOSHold() {
+  if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+}
+
+function triggerSOSCountdown() {
+  if (state.sosActive) return;
+  document.getElementById('sos-countdown').classList.add('active');
+  document.getElementById('sos-ring-wrap').style.opacity = '0.3';
+  let count = 5;
+  document.getElementById('countdown-num').textContent = count;
+  state.sosCountdown = setInterval(() => {
+    count--;
+    document.getElementById('countdown-num').textContent = count;
+    if (count <= 0) {
+      clearInterval(state.sosCountdown);
+      activateSOS();
+    }
+  }, 1000);
+}
+
+function cancelSOS() {
+  clearInterval(state.sosCountdown);
+  document.getElementById('sos-countdown').classList.remove('active');
+  document.getElementById('sos-ring-wrap').style.opacity = '1';
+  addSOSLog('SOS cancelled by user');
+  showToast('SOS cancelled ✓', 'success');
+}
+
+function activateSOS() {
+  state.sosActive = true;
+  document.getElementById('sos-countdown').classList.remove('active');
+  document.getElementById('sos-active').classList.add('active');
+  document.getElementById('sos-ring-wrap').style.opacity = '0.2';
+  
+  const coords = `13.°04'12"N 80°17'42"E`;
+  document.getElementById('sos-coords').textContent = `GPS: ${coords}`;
+  
+  addSOSLog('🚨 SOS ACTIVATED — location broadcast started');
+  state.contacts.forEach(c => addSOSLog(`📱 SMS sent to ${c.name} (${c.phone})`));
+  
+  showToast('🚨 SOS sent to ' + state.contacts.map(c=>c.name).join(', '), 'error');
+  
+  // Simulate periodic updates
+  let updates = 1;
+  state.sosInterval = setInterval(() => {
+    updates++;
+    addSOSLog(`📍 Location update #${updates} sent to contacts`);
+  }, 8000);
+}
+
+function markSafe() {
+  state.sosActive = false;
+  clearInterval(state.sosInterval);
+  document.getElementById('sos-active').classList.remove('active');
+  document.getElementById('sos-ring-wrap').style.opacity = '1';
+  addSOSLog('✅ Marked Safe — SOS ended');
+  state.contacts.forEach(c => addSOSLog(`📱 "I'm safe" message sent to ${c.name}`));
+  showToast('You\'ve been marked safe ✓', 'success');
+}
+
+function addSOSLog(msg) {
+  const log = document.getElementById('sos-log');
+  const staticLog = document.getElementById('static-log');
+  const time = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+  const entry = `<div class="log-entry"><div class="log-time">${time}</div>${msg}</div>`;
+  log.insertAdjacentHTML('afterbegin', entry);
+  staticLog.insertAdjacentHTML('afterbegin', entry);
+}
+
+// ── DISCREET MODE ──
+function toggleDiscreetMode() {
+  const toggle = document.getElementById('discreet-toggle');
+  state.discreetMode = !state.discreetMode;
+  toggle.classList.toggle('on', state.discreetMode);
+  if (state.discreetMode) {
+    showToast('Discreet mode: triple-tap to return', 'info');
+    setTimeout(() => toggleDiscreet(), 600);
+  }
+}
+
+function toggleDiscreet() {
+  const screen = document.getElementById('discreet-screen');
+  screen.classList.toggle('active');
+}
+
+// Triple-tap to exit discreet
+let tapCount = 0, tapTimer;
+document.getElementById('discreet-screen').addEventListener('click', () => {
+  tapCount++;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => { tapCount = 0; }, 600);
+  if (tapCount >= 3) {
+    tapCount = 0;
+    document.getElementById('discreet-screen').classList.remove('active');
+    state.discreetMode = false;
+    document.getElementById('discreet-toggle').classList.remove('on');
+  }
+});
+
+// Calculator logic
+let calcVal = '0', calcOp = '', calcPrev = '', calcExpr = '';
+function calcInput(v) {
+  if (v === 'AC') { calcVal='0'; calcOp=''; calcPrev=''; calcExpr=''; }
+  else if (v === '+/-') { calcVal = (parseFloat(calcVal)*-1).toString(); }
+  else if (v === '%') { calcVal = (parseFloat(calcVal)/100).toString(); }
+  else if (['+','-','*','/'].includes(v)) { calcOp=v; calcPrev=calcVal; calcExpr=calcVal+' '+v; calcVal='0'; }
+  else if (v === '=') {
+    if (calcOp && calcPrev) {
+      const result = eval(parseFloat(calcPrev) + calcOp + parseFloat(calcVal));
+      calcExpr = calcPrev + ' ' + calcOp + ' ' + calcVal + ' =';
+      calcVal = parseFloat(result.toFixed(8)).toString();
+      calcOp=''; calcPrev='';
+    }
+  } else if (v === '.') { if (!calcVal.includes('.')) calcVal += '.'; }
+  else { calcVal = calcVal === '0' ? v : calcVal + v; }
+  document.getElementById('calc-result').textContent = calcVal;
+  document.getElementById('calc-expr').textContent = calcExpr || '0';
+}
+
+// ── TRIP SHARING ──
+function startTrip() {
+  const from = document.getElementById('trip-from').value;
+  const to = document.getElementById('trip-to').value;
+  const eta = document.getElementById('trip-eta').value;
+  if (!to.trim()) { showToast('Please enter a destination', 'error'); return; }
+  
+  state.tripActive = true;
+  document.getElementById('trip-from-label').textContent = from || 'Current Location';
+  document.getElementById('trip-to-label').textContent = to;
+  document.getElementById('trip-eta-label').textContent = eta;
+  document.getElementById('trip-link').textContent = `shesafe.app/live/${Math.random().toString(36).slice(2,10)}`;
+  document.getElementById('active-trip-card').classList.add('active');
+  document.getElementById('start-trip-form').style.display = 'none';
+  
+  showToast('Trip started! Link shared with contacts 📍', 'success');
+  
+  let prog = 35;
+  state.tripProgressTimer = setInterval(() => {
+    prog = Math.min(prog + 2, 95);
+    document.getElementById('trip-progress').style.width = prog + '%';
+  }, 3000);
+  
+  // Add to history
+  const hist = document.getElementById('trip-history');
+  hist.insertAdjacentHTML('afterbegin', `
+    <div class="history-item">
+      <div class="history-icon">🚶</div>
+      <div class="history-info">
+        <div class="history-route">${from || 'Here'} → ${to}</div>
+        <div class="history-meta">Today · ${new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})} · Live</div>
+      </div>
+      <span class="history-status" style="background:var(--rose-dim);color:var(--rose);">Live</span>
+    </div>
+  `);
+}
+
+function endTrip() {
+  clearInterval(state.tripProgressTimer);
+  document.getElementById('trip-progress').style.width = '100%';
+  state.tripActive = false;
+  setTimeout(() => {
+    document.getElementById('active-trip-card').classList.remove('active');
+    document.getElementById('start-trip-form').style.display = 'block';
+    document.getElementById('trip-to').value = '';
+  }, 500);
+  showToast('Trip ended. Contacts notified — you\'re safe! ✓', 'success');
+}
+
+function copyTripLink() {
+  const link = document.getElementById('trip-link').textContent;
+  navigator.clipboard.writeText('https://' + link).catch(() => {});
+  showToast('Live link copied to clipboard', 'info');
+}
+
+// ── RIDE VERIFICATION ──
+function logRide() {
+  const reg = document.getElementById('ride-reg').value.toUpperCase().trim();
+  const type = document.getElementById('ride-type').value;
+  const driver = document.getElementById('ride-driver').value.trim();
+  
+  if (!reg) { showToast('Please enter vehicle registration', 'error'); return; }
+  if (!type) { showToast('Please select vehicle type', 'error'); return; }
+  
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const dateStr = 'Today';
+  
+  const item = document.createElement('div');
+  item.className = 'ride-item';
+  const icon = type.includes('Auto') ? '🛺' : type.includes('Bike') ? '🏍️' : type.includes('Bus') ? '🚌' : '🚗';
+  item.innerHTML = `
+    <div class="ride-icon">${icon}</div>
+    <div class="ride-info">
+      <div class="ride-reg">${reg}</div>
+      <div class="ride-type">${type}${driver ? ' · ' + driver : ''}</div>
+      <div class="ride-time">${dateStr} · ${timeStr}</div>
+      <div class="ride-shared">✓ Shared with ${state.contacts.map(c=>c.name).join(', ')}</div>
+    </div>
+    <button class="btn btn-outline btn-sm" style="font-size:11px;" onclick="shareRide('${reg}')">Share</button>
+  `;
+  document.getElementById('ride-log-list').prepend(item);
+  
+  document.getElementById('ride-reg').value = '';
+  document.getElementById('ride-type').value = '';
+  document.getElementById('ride-driver').value = '';
+  
+  showToast(`Ride logged: ${reg} — shared with contacts 📤`, 'success');
+}
+
+function shareRide(reg) {
+  showToast(`Ride details for ${reg} shared via SMS`, 'info');
+}
+
+// ── BUDDY SYSTEM ──
+function findBuddy() {
+  const to = document.getElementById('buddy-to').value;
+  if (!to.trim()) { showToast('Please enter your destination', 'error'); return; }
+  showToast('Finding travel buddies near you...', 'info');
+  setTimeout(() => showToast('2 matches found! ✓', 'success'), 1200);
+}
+
+function acceptBuddy(id, name) {
+  const chat = document.getElementById('chat-' + id);
+  chat.classList.add('open');
+  state.chatOpen[id] = true;
+  showToast(`Connected with ${name}! Chat is open ✓`, 'success');
+  const card = document.getElementById(id);
+  card.querySelector('.buddy-actions').innerHTML = `<span style="font-size:12px;color:var(--green);">✓ Connected with ${name}</span>`;
+}
+
+function rejectBuddy(id) {
+  document.getElementById(id).style.opacity = '0.4';
+  setTimeout(() => { document.getElementById(id).style.display = 'none'; }, 300);
+}
+
+function sendChat(buddyId, buddyName) {
+  const inp = document.getElementById('chat-inp-' + buddyId);
+  const msg = inp.value.trim();
+  if (!msg) return;
+  
+  const msgs = document.getElementById('msgs-' + buddyId);
+  const time = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  msgs.insertAdjacentHTML('beforeend', `
+    <div class="chat-msg me">${msg}<div class="chat-msg-time">${time}</div></div>
+  `);
+  inp.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  
+  setTimeout(() => {
+    const replies = ['Sure! See you there 😊', 'On my way!', 'Ok, I\'ll wait for you', 'Great, let\'s go together!'];
+    const reply = replies[Math.floor(Math.random()*replies.length)];
+    msgs.insertAdjacentHTML('beforeend', `
+      <div class="chat-msg them">${reply}<div class="chat-msg-time">${time}</div></div>
+    `);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1200);
+}
+
+// ── COMMUNITY ALERTS ──
+function toggleAlertForm() {
+  const form = document.getElementById('alert-form');
+  form.classList.toggle('open');
+}
+
+function selectReportType(el, type) {
+  document.querySelectorAll('.report-type-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedReportType = type;
+  document.getElementById('alert-type-val').value = type;
+}
+
+function submitAlert() {
+  const type = state.selectedReportType;
+  const desc = document.getElementById('alert-desc').value.trim();
+  if (!type) { showToast('Please select incident type', 'error'); return; }
+  if (!desc) { showToast('Please add a description', 'error'); return; }
+  
+  const colors = {Harassment:'red', 'Unsafe Area':'orange', 'Suspicious Activity':'orange', 'Poor Lighting':'yellow'};
+  const pinColor = colors[type] || 'blue';
+  const time = new Date();
+  
+  const list = document.getElementById('alert-list');
+  list.insertAdjacentHTML('afterbegin', `
+    <div class="alert-card" style="animation: slideIn 0.3s ease;">
+      <div class="alert-pin ${pinColor}"></div>
+      <div class="alert-info">
+        <div class="alert-type">${type}</div>
+        <div class="alert-desc">${desc}</div>
+        <div class="alert-meta">
+          <span>📍 0.1 km away</span>
+          <span>🕐 Just now</span>
+          <span>👍 0</span>
+        </div>
+      </div>
+      <button class="alert-upvote-btn" onclick="upvote(this)">▲ Confirm</button>
+    </div>
+  `);
+  
+  document.getElementById('alert-desc').value = '';
+  document.querySelectorAll('.report-type-btn').forEach(b => b.classList.remove('selected'));
+  state.selectedReportType = '';
+  document.getElementById('alert-form').classList.remove('open');
+  showToast('Incident pinned to community map 📍', 'success');
+}
+
+function upvote(btn) {
+  const meta = btn.closest('.alert-card').querySelector('.alert-meta');
+  const upvoteSpan = meta.querySelectorAll('span')[2];
+  const current = parseInt(upvoteSpan.textContent.replace('👍 ',''));
+  upvoteSpan.textContent = `👍 ${current + 1}`;
+  btn.disabled = true;
+  btn.textContent = '✓ Confirmed';
+  btn.style.color = 'var(--green)';
+  btn.style.borderColor = 'var(--green)';
+  showToast('Alert confirmed — kept active 📌', 'success');
+}
+
+// ── SAFE ROUTE ──
+function findRoutes() {
+  const from = document.getElementById('route-from').value;
+  const to = document.getElementById('route-to').value;
+  if (!to.trim()) { showToast('Please enter your destination', 'error'); return; }
+  
+  showToast('Calculating safe routes...', 'info');
+  
+  setTimeout(() => {
+    document.getElementById('route-map').style.display = 'block';
+    document.getElementById('score-wrap').style.display = 'flex';
+    document.getElementById('route-options').style.display = 'block';
+    
+    // Generate route names based on destination
+    const fastNames = ['Via Main Road', 'Via Express Way', 'Via Inner Ring Road'];
+    const safeNames = ['Via South Loop', 'Via Well-lit Zone', 'Via Residential Belt'];
+    document.getElementById('route-fast-name').textContent = fastNames[Math.floor(Math.random()*fastNames.length)];
+    document.getElementById('route-safe-name').textContent = safeNames[Math.floor(Math.random()*safeNames.length)];
+    
+    showToast('2 routes found — safest route recommended ✓', 'success');
+  }, 800);
+}
+
+function selectRoute(type) {
+  document.getElementById('route-fast').classList.toggle('selected', type==='fast');
+  document.getElementById('route-safe').classList.toggle('selected', type==='safe');
+}
+
+function startTripFromRoute() {
+  const from = document.getElementById('route-from').value;
+  const to = document.getElementById('route-to').value;
+  document.getElementById('trip-from').value = from;
+  document.getElementById('trip-to').value = to;
+  switchPanel('trip');
+  setTimeout(() => startTrip(), 300);
+}
+
+// ── CONTACTS MODAL ──
+function openContactModal() {
+  document.getElementById('contact-modal').classList.add('active');
+}
+function closeContactModal() {
+  document.getElementById('contact-modal').classList.remove('active');
+}
+function addContact() {
+  const name = document.getElementById('new-contact-name').value.trim();
+  const phone = document.getElementById('new-contact-phone').value.trim();
+  if (!name || !phone) { showToast('Please fill in name and phone', 'error'); return; }
+  
+  const colors = ['#FF2D6B','#3D8EFF','#00D68F','#9B59FF','#FFAA2C'];
+  const color = colors[state.contacts.length % colors.length];
+  state.contacts.push({name, phone, color});
+  
+  // Update contact strip
+  const strip = document.getElementById('contacts-row');
+  const chip = document.createElement('div');
+  chip.className = 'contact-chip';
+  chip.innerHTML = `<div class="contact-avatar" style="background:${color}22;color:${color};">${name[0].toUpperCase()}</div><span>${name}</span>`;
+  strip.insertBefore(chip, strip.lastElementChild);
+  
+  // Update modal list
+  const list = document.getElementById('contact-list-modal');
+  list.insertAdjacentHTML('beforeend', `
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+      <div class="contact-avatar" style="width:40px;height:40px;font-size:14px;background:${color}22;color:${color};">${name[0].toUpperCase()}</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:500;">${name}</div><div style="font-size:12px;color:var(--text-muted);">${phone}</div></div>
+      <span style="font-size:18px;">✓</span>
+    </div>
+  `);
+  
+  document.getElementById('new-contact-name').value = '';
+  document.getElementById('new-contact-phone').value = '';
+  showToast(`${name} added as emergency contact ✓`, 'success');
+}
+
+// Close modal on overlay click
+document.getElementById('contact-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeContactModal();
+});
+
+// Enter key for chat
+document.querySelectorAll('.chat-inp').forEach(inp => {
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const id = inp.id.replace('chat-inp-', '');
+      const buddyName = id === 'buddy-1' ? 'Priya S.' : 'Ananya R.';
+      sendChat(id, buddyName);
+    }
+  });
+});
+</script>
+</body>
+</html>
